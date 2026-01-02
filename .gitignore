@@ -1,0 +1,10 @@
+# Build results
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+
+# User specific
+*.user
+*.suo

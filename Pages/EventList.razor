@@ -1,0 +1,72 @@
+@page "/"
+@page "/events"
+@using EventEase.Models
+
+<div class="hero-section py-5 mb-5 rounded-lg" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white;">
+    <div class="container text-center">
+        <h1 class="display-4 font-weight-bold mb-3">Discover Amazing Events</h1>
+        <p class="lead mb-4">Find your next experience from our curated list of professional gatherings and social events.</p>
+        <div class="d-flex justify-content-center">
+            <div class="input-group mb-3" style="max-width: 500px;">
+                <input type="text" class="form-control border-0 py-4 px-4" placeholder="Search events..." style="border-radius: 50px 0 0 50px;">
+                <div class="input-group-append">
+                    <button class="btn btn-warning px-4" type="button" style="border-radius: 0 50px 50px 0; background-color: var(--accent); color: white;">
+                        <i class="oi oi-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="font-weight-bold mb-0">Upcoming Events</h3>
+        <div class="d-flex">
+            <select class="custom-select rounded-pill mr-2">
+                <option selected>All Categories</option>
+                <option>Tech</option>
+                <option>Social</option>
+                <option>Career</option>
+            </select>
+            <button class="btn btn-outline-secondary rounded-pill">
+                <i class="oi oi-sort-ascending"></i>
+            </button>
+        </div>
+    </div>
+
+    @if (events == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (!events.Any())
+    {
+        <div class="alert alert-info rounded-lg p-4 text-center">
+            <i class="oi oi-info mr-2"></i> No events found matching your criteria.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var eventItem in events)
+            {
+                <div @key="eventItem.Id" class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                    <EventCard Item="eventItem" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Event> events;
+
+    protected override void OnInitialized()
+    {
+        events = MockData.Events;
+    }
+}

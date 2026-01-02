@@ -1,0 +1,126 @@
+@page "/register/{Id:int}"
+@using System.Linq
+@using EventEase.Models
+@using EventEase.Services
+@inject RegistrationStateService StateService
+@inject NavigationManager Navigation
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="row no-gutters">
+                    <!-- Sidebar Info on Mobile, Left Column on Desktop -->
+                    <div class="col-md-5 d-none d-md-block bg-primary text-white p-5 d-flex flex-column justify-content-center" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);">
+                        <i class="oi oi-pencil mb-4" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h2 class="font-weight-bold mb-4">Join Us!</h2>
+                        <p class="mb-4" style="opacity: 0.9;">Secure your spot at the event of the year. Quick and easy registration.</p>
+                        
+                        @if (eventItem != null)
+                        {
+                            <div class="mt-auto border-top pt-4" style="border-color: rgba(255,255,255,0.2) !important;">
+                                <small class="text-uppercase font-weight-bold d-block mb-2">Event Details</small>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="oi oi-calendar mr-2"></i>
+                                    <span>@eventItem.Date.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="oi oi-map-marker mr-2"></i>
+                                    <span class="text-truncate">@eventItem.Location</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Registration Form Section -->
+                    <div class="col-md-7 bg-white p-4 p-md-5">
+                        <div class="mb-5">
+                            <h2 class="font-weight-bold text-dark mb-1">Registration</h2>
+                            <p class="text-muted">@(eventItem?.Name ?? "Loading event...")</p>
+                        </div>
+
+                        @if (eventItem == null)
+                        {
+                            <div class="text-center py-5">
+                                <i class="oi oi-warning text-danger mb-3" style="font-size: 2.5rem;"></i>
+                                <h4 class="font-weight-bold">Invalid Event ID</h4>
+                                <p class="text-muted small mb-4">You cannot register for a non-existent event.</p>
+                                <NavLink href="/events" class="btn btn-sm btn-outline-danger px-4 rounded-pill">
+                                    Return to List
+                                </NavLink>
+                            </div>
+                        }
+                        else if (isSuccess)
+                        {
+                            <div class="text-center py-5">
+                                <div class="mb-4" style="font-size: 4rem; color: #22c55e;">
+                                    <i class="oi oi-circle-check"></i>
+                                </div>
+                                <h3 class="font-weight-bold mb-3">Registration Successful!</h3>
+                                <p class="text-muted mb-5">Thank you, @registrationModel.FullName. We've sent a confirmation to @registrationModel.Email.</p>
+                                <NavLink href="@($"/events/{Id}")" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm" style="font-weight: 600;">
+                                    Go to Event Page
+                                </NavLink>
+                            </div>
+                        }
+                        else
+                        {
+                            <EditForm Model="@registrationModel" OnValidSubmit="HandleRegistration">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="form-group mb-4">
+                                    <label class="text-muted small font-weight-bold text-uppercase">Full Name</label>
+                                    <InputText @bind-Value="registrationModel.FullName" class="form-control form-control-lg border-0 bg-light" placeholder="John Doe" style="border-radius: 12px; font-size: 1rem;" />
+                                    <ValidationMessage For="@(() => registrationModel.FullName)" class="text-danger small mt-1" />
+                                </div>
+                                
+                                <div class="form-group mb-4">
+                                    <label class="text-muted small font-weight-bold text-uppercase">Email Address</label>
+                                    <InputText @bind-Value="registrationModel.Email" class="form-control form-control-lg border-0 bg-light" placeholder="john@example.com" style="border-radius: 12px; font-size: 1rem;" />
+                                    <ValidationMessage For="@(() => registrationModel.Email)" class="text-danger small mt-1" />
+                                </div>
+                                
+                                <div class="custom-control custom-checkbox mb-4 py-2">
+                                    <input type="checkbox" class="custom-control-input" id="terms" required>
+                                    <label class="custom-control-label text-muted" for="terms" style="font-size: 0.9rem;">
+                                        I agree to the <a href="#" class="text-primary">terms and conditions</a>.
+                                    </label>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-block btn-lg shadow-sm mb-4" style="border-radius: 12px; font-weight: 700;">
+                                    Complete Registration
+                                </button>
+                                
+                                <div class="text-center">
+                                    <NavLink href="@($"/events/{Id}")" class="text-muted small">
+                                        <i class="oi oi-arrow-left mr-1"></i> Cancel and go back
+                                    </NavLink>
+                                </div>
+                            </EditForm>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event eventItem;
+    private RegistrationModel registrationModel = new RegistrationModel();
+    private bool isSuccess = false;
+
+    protected override void OnInitialized()
+    {
+        eventItem = MockData.Events.FirstOrDefault(e => e.Id == Id);
+    }
+
+    private void HandleRegistration()
+    {
+        StateService.RegisterUser(Id, registrationModel.FullName, registrationModel.Email);
+        isSuccess = true;
+    }
+}

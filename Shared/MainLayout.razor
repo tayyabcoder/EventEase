@@ -1,0 +1,33 @@
+﻿@inherits LayoutComponentBase
+
+<div class="sidebar">
+    <NavMenu />
+</div>
+
+<div class="main">
+    <div class="top-row px-4">
+        <div class="container-custom d-flex align-items-center">
+            <div class="ml-auto d-flex align-items-center">
+                 <span class="text-muted mr-3 d-none d-md-inline" style="font-size: 0.9rem; font-weight: 500;">Welcome, User</span>
+                 <button class="btn btn-primary px-4 py-2" style="font-size: 0.85rem; border-radius: 50px;">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content px-4">
+        <div class="container-custom">
+            @Body
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container-fluid px-4 text-center">
+            <div class="mb-2">
+                <a href="#" class="text-muted mx-2">About Us</a>
+                <a href="#" class="text-muted mx-2">Privacy Policy</a>
+                <a href="#" class="text-muted mx-2">Contact</a>
+            </div>
+            <p class="footer-text mb-0">&copy; 2026 EventEase. All rights reserved.</p>
+        </div>
+    </footer>
+</div>
